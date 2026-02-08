@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liver-Friendly Diet Companion</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #43a047 0%, #66bb6a 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -50%;
+            left: -10%;
+            width: 250px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .liver-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .disclaimer strong {
+            color: #856404;
+        }
+
+        .content {
+            padding: 0 20px 20px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #43a047;
+        }
+
+        .food-input-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .food-input-container input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .food-input-container select {
+            min-width: 80px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #43a047 0%, #66bb6a 100%);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 160, 71, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            padding: 8px 16px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-add {
+            background: #4caf50;
+            color: white;
+            padding: 8px 16px;
+        }
+
+        .btn-remove {
+            background: #f44336;
+            color: white;
+            padding: 8px 12px;
+            min-width: 40px;
+        }
+
+        .food-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .food-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .food-item-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .results-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-caution {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-warning {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .nutrient-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .nutrient-card {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #43a047;
+        }
+
+        .nutrient-card h4 {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .nutrient-card p {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .alert-box.danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .alert-box h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .alert-box ul {
+            margin-left: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .suggestions {
+            background: #e7f3ff;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .suggestions h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #0d47a1;
+        }
+
+        .suggestions ul {
+            margin-left: 20px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .education-section {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #43a047;
+            border-bottom-color: #43a047;
+        }
+
+        .icon {
+            font-size: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .app-container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Knowledge base for food analysis
+        const FOOD_DATABASE = {
+            // Nutrient database (per 100g/100ml)
+            nutrients: {
+                // Proteins
+                'chicken': { 
+                    protein: 27, fat: 3.6, carbs: 0, sodium: 82, sugar: 0, fiber: 0, calories: 165,
+                    vitamins: { B3: 'High', B6: 'High', B12: 'Medium' },
+                    minerals: { Phosphorus: 'High', Selenium: 'High', Zinc: 'Medium' }
+                },
+                'grilled chicken': { 
+                    protein: 27, fat: 3.6, carbs: 0, sodium: 82, sugar: 0, fiber: 0, calories: 165,
+                    vitamins: { B3: 'High', B6: 'High', B12: 'Medium' },
+                    minerals: { Phosphorus: 'High', Selenium: 'High', Zinc: 'Medium' }
+                },
+                'fish': { 
+                    protein: 22, fat: 5, carbs: 0, sodium: 90, sugar: 0, fiber: 0, calories: 150,
+                    vitamins: { D: 'High', B12: 'High', B6: 'Medium' },
+                    minerals: { Selenium: 'High', Phosphorus: 'Medium', Iodine: 'High' }
+                },
+                'salmon': { 
+                    protein: 25, fat: 13, carbs: 0, sodium: 59, sugar: 0, fiber: 0, calories: 208,
+                    vitamins: { D: 'Very High', B12: 'High', B6: 'High', E: 'Medium' },
+                    minerals: { Selenium: 'High', Phosphorus: 'High', Potassium: 'Medium' },
+                    omega3: 'Very High'
+                },
+                'egg': { 
+                    protein: 13, fat: 11, carbs: 1.1, sodium: 140, sugar: 1.1, fiber: 0, calories: 155,
+                    vitamins: { A: 'High', D: 'High', B12: 'High', B2: 'High' },
+                    minerals: { Selenium: 'High', Phosphorus: 'Medium', Iron: 'Medium' }
+                },
+                'tofu': { 
+                    protein: 8, fat: 4.8, carbs: 1.9, sodium: 7, sugar: 0.6, fiber: 0.3, calories: 76,
+                    vitamins: { B1: 'Medium' },
+                    minerals: { Calcium: 'High', Iron: 'High', Magnesium: 'Medium', Selenium: 'Medium' }
+                },
+                'paneer': { 
+                    protein: 18, fat: 20, carbs: 1.2, sodium: 18, sugar: 1.2, fiber: 0, calories: 265,
+                    vitamins: { A: 'Medium', B12: 'High', D: 'Medium' },
+                    minerals: { Calcium: 'Very High', Phosphorus: 'High', Zinc: 'Medium' }
+                },
+                'lentils': { 
+                    protein: 9, fat: 0.4, carbs: 20, sodium: 2, sugar: 1.8, fiber: 8, calories: 116,
+                    vitamins: { B9: 'Very High', B1: 'High', B6: 'Medium' },
+                    minerals: { Iron: 'High', Magnesium: 'High', Potassium: 'High', Zinc: 'Medium' }
+                },
+                'dal': { 
+                    protein: 9, fat: 0.4, carbs: 20, sodium: 2, sugar: 1.8, fiber: 8, calories: 116,
+                    vitamins: { B9: 'Very High', B1: 'High', B6: 'Medium' },
+                    minerals: { Iron: 'High', Magnesium: 'High', Potassium: 'High', Zinc: 'Medium' }
+                },
+                'beans': { 
+                    protein: 8.7, fat: 0.5, carbs: 22.8, sodium: 1, sugar: 0.3, fiber: 6.4, calories: 127,
+                    vitamins: { B9: 'High', B1: 'Medium', B6: 'Medium' },
+                    minerals: { Iron: 'High', Magnesium: 'High', Potassium: 'Medium' }
+                },
+                
+                // Grains & Carbs
+                'rice': { 
+                    protein: 2.7, fat: 0.3, carbs: 28, sodium: 1, sugar: 0.1, fiber: 0.4, calories: 130,
+                    vitamins: { B1: 'Low', B3: 'Low' },
+                    minerals: { Manganese: 'Medium' }
+                },
+                'white rice': { 
+                    protein: 2.7, fat: 0.3, carbs: 28, sodium: 1, sugar: 0.1, fiber: 0.4, calories: 130,
+                    vitamins: { B1: 'Low', B3: 'Low' },
+                    minerals: { Manganese: 'Medium' }
+                },
+                'brown rice': { 
+                    protein: 2.6, fat: 0.9, carbs: 23, sodium: 5, sugar: 0.4, fiber: 1.8, calories: 111,
+                    vitamins: { B1: 'Medium', B3: 'Medium', B6: 'Medium' },
+                    minerals: { Manganese: 'High', Magnesium: 'Medium', Selenium: 'Medium' }
+                },
+                'bread': { 
+                    protein: 9, fat: 3.2, carbs: 49, sodium: 491, sugar: 5, fiber: 2.7, calories: 265,
+                    vitamins: { B1: 'Medium', B3: 'Medium', B9: 'Medium' },
+                    minerals: { Iron: 'Medium', Selenium: 'Medium' }
+                },
+                'whole grain bread': { 
+                    protein: 13, fat: 4.2, carbs: 41, sodium: 443, sugar: 6, fiber: 7, calories: 247,
+                    vitamins: { B1: 'High', B3: 'High', B6: 'Medium', E: 'Medium' },
+                    minerals: { Iron: 'Medium', Magnesium: 'High', Selenium: 'Medium', Zinc: 'Medium' }
+                },
+                'roti': { 
+                    protein: 3.3, fat: 3.7, carbs: 18, sodium: 119, sugar: 0.4, fiber: 2.7, calories: 120,
+                    vitamins: { B1: 'Medium', B3: 'Medium' },
+                    minerals: { Iron: 'Medium', Magnesium: 'Medium' }
+                },
+                'chapati': { 
+                    protein: 3.3, fat: 3.7, carbs: 18, sodium: 119, sugar: 0.4, fiber: 2.7, calories: 120,
+                    vitamins: { B1: 'Medium', B3: 'Medium' },
+                    minerals: { Iron: 'Medium', Magnesium: 'Medium' }
+                },
+                'pasta': { 
+                    protein: 5, fat: 0.9, carbs: 25, sodium: 1, sugar: 0.6, fiber: 1.8, calories: 131,
+                    vitamins: { B1: 'Medium', B3: 'Medium', B9: 'Medium' },
+                    minerals: { Iron: 'Medium', Selenium: 'Medium' }
+                },
+                'oats': { 
+                    protein: 13.2, fat: 6.5, carbs: 67, sodium: 6, sugar: 0.9, fiber: 10.1, calories: 389,
+                    vitamins: { B1: 'High', B5: 'High', B9: 'Medium' },
+                    minerals: { Manganese: 'Very High', Phosphorus: 'High', Magnesium: 'High', Iron: 'High', Zinc: 'High' }
+                },
+                
+                // Vegetables
+                'broccoli': { 
+                    protein: 2.8, fat: 0.4, carbs: 7, sodium: 33, sugar: 1.7, fiber: 2.6, calories: 34,
+                    vitamins: { C: 'Very High', K: 'Very High', A: 'Medium', B9: 'High' },
+                    minerals: { Calcium: 'Medium', Iron: 'Medium', Potassium: 'Medium' }
+                },
+                'spinach': { 
+                    protein: 2.9, fat: 0.4, carbs: 3.6, sodium: 79, sugar: 0.4, fiber: 2.2, calories: 23,
+                    vitamins: { A: 'Very High', K: 'Very High', C: 'High', B9: 'High', E: 'Medium' },
+                    minerals: { Iron: 'High', Calcium: 'High', Magnesium: 'High', Potassium: 'High' }
+                },
+                'carrot': { 
+                    protein: 0.9, fat: 0.2, carbs: 10, sodium: 69, sugar: 4.7, fiber: 2.8, calories: 41,
+                    vitamins: { A: 'Very High', K: 'Medium', C: 'Medium', B6: 'Medium' },
+                    minerals: { Potassium: 'Medium', Manganese: 'Medium' }
+                },
+                'tomato': { 
+                    protein: 0.9, fat: 0.2, carbs: 3.9, sodium: 5, sugar: 2.6, fiber: 1.2, calories: 18,
+                    vitamins: { C: 'High', A: 'Medium', K: 'Medium', B9: 'Medium' },
+                    minerals: { Potassium: 'Medium' },
+                    antioxidants: 'Lycopene (High)'
+                },
+                'potato': { 
+                    protein: 2, fat: 0.1, carbs: 17, sodium: 6, sugar: 0.8, fiber: 2.2, calories: 77,
+                    vitamins: { C: 'High', B6: 'High', B3: 'Medium' },
+                    minerals: { Potassium: 'High', Manganese: 'Medium' }
+                },
+                'cabbage': { 
+                    protein: 1.3, fat: 0.1, carbs: 5.8, sodium: 18, sugar: 3.2, fiber: 2.5, calories: 25,
+                    vitamins: { C: 'High', K: 'High', B9: 'Medium' },
+                    minerals: { Potassium: 'Medium', Calcium: 'Medium' }
+                },
+                
+                // Fruits
+                'apple': { 
+                    protein: 0.3, fat: 0.2, carbs: 14, sodium: 1, sugar: 10, fiber: 2.4, calories: 52,
+                    vitamins: { C: 'Medium', K: 'Low' },
+                    minerals: { Potassium: 'Medium' },
+                    antioxidants: 'Quercetin (Medium)'
+                },
+                'banana': { 
+                    protein: 1.1, fat: 0.3, carbs: 23, sodium: 1, sugar: 12, fiber: 2.6, calories: 89,
+                    vitamins: { B6: 'High', C: 'Medium', B9: 'Medium' },
+                    minerals: { Potassium: 'Very High', Magnesium: 'Medium', Manganese: 'Medium' }
+                },
+                'orange': { 
+                    protein: 0.9, fat: 0.1, carbs: 12, sodium: 0, sugar: 9, fiber: 2.4, calories: 47,
+                    vitamins: { C: 'Very High', B1: 'Medium', B9: 'Medium', A: 'Medium' },
+                    minerals: { Potassium: 'Medium', Calcium: 'Medium' }
+                },
+                'mango': { 
+                    protein: 0.8, fat: 0.4, carbs: 15, sodium: 1, sugar: 14, fiber: 1.6, calories: 60,
+                    vitamins: { C: 'High', A: 'High', B6: 'Medium', E: 'Medium' },
+                    minerals: { Potassium: 'Medium', Copper: 'Medium' }
+                },
+                
+                // Beverages
+                'milk': { 
+                    protein: 3.4, fat: 3.6, carbs: 5, sodium: 44, sugar: 5, fiber: 0, calories: 61,
+                    vitamins: { D: 'High', B12: 'High', B2: 'High', A: 'Medium' },
+                    minerals: { Calcium: 'Very High', Phosphorus: 'High', Potassium: 'Medium' }
+                },
+                'coke': { 
+                    protein: 0, fat: 0, carbs: 10.6, sodium: 11, sugar: 10.6, fiber: 0, calories: 42,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'No nutritional value, only empty calories and sugar'
+                },
+                'pepsi': { 
+                    protein: 0, fat: 0, carbs: 11, sodium: 12, sugar: 11, fiber: 0, calories: 43,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'No nutritional value, only empty calories and sugar'
+                },
+                'cold drink': { 
+                    protein: 0, fat: 0, carbs: 10.6, sodium: 11, sugar: 10.6, fiber: 0, calories: 42,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'No nutritional value, only empty calories and sugar'
+                },
+                'soda': { 
+                    protein: 0, fat: 0, carbs: 10.6, sodium: 11, sugar: 10.6, fiber: 0, calories: 42,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'No nutritional value, only empty calories and sugar'
+                },
+                'sprite': { 
+                    protein: 0, fat: 0, carbs: 10, sodium: 13, sugar: 10, fiber: 0, calories: 40,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'No nutritional value, only empty calories and sugar'
+                },
+                'energy drink': { 
+                    protein: 0, fat: 0, carbs: 11, sodium: 105, sugar: 11, fiber: 0, calories: 45,
+                    vitamins: { B3: 'High', B6: 'High', B12: 'High' },
+                    minerals: {},
+                    warning: 'High caffeine and sugar, harmful for liver health'
+                },
+                'tea': { 
+                    protein: 0, fat: 0, carbs: 0.3, sodium: 3, sugar: 0, fiber: 0, calories: 1,
+                    vitamins: {},
+                    minerals: { Manganese: 'Medium' },
+                    antioxidants: 'Catechins (High)'
+                },
+                'coffee': { 
+                    protein: 0.3, fat: 0.1, carbs: 0, sodium: 5, sugar: 0, fiber: 0, calories: 2,
+                    vitamins: { B2: 'Low', B3: 'Low' },
+                    minerals: { Magnesium: 'Low', Potassium: 'Low' },
+                    antioxidants: 'Chlorogenic acid (High)'
+                },
+                
+                // Processed/Junk
+                'pizza': { 
+                    protein: 11, fat: 10, carbs: 33, sodium: 598, sugar: 3.8, fiber: 2.3, calories: 266,
+                    vitamins: { B1: 'Low', B3: 'Low' },
+                    minerals: { Calcium: 'Medium', Iron: 'Low' },
+                    warning: 'High in sodium and processed ingredients'
+                },
+                'burger': { 
+                    protein: 12, fat: 13, carbs: 28, sodium: 497, sugar: 6, fiber: 1.5, calories: 295,
+                    vitamins: { B1: 'Low', B3: 'Medium' },
+                    minerals: { Iron: 'Medium', Calcium: 'Low' },
+                    warning: 'High in saturated fat and sodium'
+                },
+                'fries': { 
+                    protein: 3.4, fat: 15, carbs: 41, sodium: 210, sugar: 0.2, fiber: 3.8, calories: 312,
+                    vitamins: { C: 'Low', B6: 'Low' },
+                    minerals: { Potassium: 'Medium' },
+                    warning: 'High in unhealthy fats and sodium'
+                },
+                'chips': { 
+                    protein: 6.6, fat: 35, carbs: 53, sodium: 525, sugar: 0.5, fiber: 4.8, calories: 536,
+                    vitamins: { C: 'Low', B6: 'Low' },
+                    minerals: { Potassium: 'Medium' },
+                    warning: 'Very high in sodium and unhealthy fats'
+                },
+                'ice cream': { 
+                    protein: 3.5, fat: 11, carbs: 24, sodium: 80, sugar: 21, fiber: 0.7, calories: 207,
+                    vitamins: { A: 'Low', B12: 'Low' },
+                    minerals: { Calcium: 'Medium' },
+                    warning: 'Very high in sugar and saturated fat'
+                },
+                'cake': { 
+                    protein: 4.9, fat: 17, carbs: 58, sodium: 394, sugar: 35, fiber: 1.2, calories: 406,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'Very high in sugar, fat, and empty calories'
+                },
+                'cookie': { 
+                    protein: 5.6, fat: 24, carbs: 64, sodium: 419, sugar: 32, fiber: 2.1, calories: 502,
+                    vitamins: {},
+                    minerals: {},
+                    warning: 'Very high in sugar, fat, and sodium'
+                },
+            },
+            
+            // High-risk foods for liver patients
+            risky: {
+                'alcohol': { reason: 'Toxic to liver, strictly avoid', severity: 'danger' },
+                'beer': { reason: 'Contains alcohol, strictly avoid', severity: 'danger' },
+                'wine': { reason: 'Contains alcohol, strictly avoid', severity: 'danger' },
+                'raw oysters': { reason: 'Risk of bacterial infection', severity: 'danger' },
+                'raw fish': { reason: 'Risk of bacterial/parasitic infection', severity: 'danger' },
+                'sushi': { reason: 'May contain raw fish, infection risk', severity: 'caution' },
+                'grapefruit': { reason: 'Interacts with immunosuppressant medications', severity: 'danger' },
+                'pomegranate': { reason: 'May interact with medications', severity: 'caution' },
+                'star fruit': { reason: 'Can be toxic with impaired liver function', severity: 'danger' },
+                'energy drink': { reason: 'Very high sugar and caffeine, harmful for liver', severity: 'caution' },
+            },
+            
+            // Nutrients to monitor
+            sodium: ['salt', 'soy sauce', 'pickle', 'chips', 'bacon', 'ham', 'cheese', 'processed', 'canned', 'frozen meal', 'instant noodles', 'salami', 'sausage'],
+            sugar: ['candy', 'soda', 'cold drink', 'soft drink', 'coke', 'pepsi', 'sprite', 'fanta', 'mountain dew', 'energy drink', 'sweetened', 'cake', 'cookie', 'ice cream', 'donut', 'chocolate', 'pastry', 'sweet', 'juice drink', 'fruit punch'],
+            protein: ['chicken', 'fish', 'egg', 'tofu', 'lentils', 'beans', 'paneer', 'dal', 'meat', 'turkey', 'salmon'],
+            healthy_fats: ['avocado', 'nuts', 'olive oil', 'salmon', 'seeds', 'almond'],
+            fiber: ['vegetables', 'fruits', 'oats', 'whole grain', 'brown rice', 'quinoa', 'apple', 'broccoli', 'spinach', 'carrot'],
+            processed: ['burger', 'pizza', 'fries', 'chips', 'instant', 'packaged', 'fast food', 'fried chicken'],
+        };
+
+        function analyzeFoodItem(foodObj) {
+            const lowerFood = foodObj.name.toLowerCase();
+            const quantity = foodObj.quantity;
+            const unit = foodObj.unit;
+            
+            // Convert to grams for calculation
+            let quantityInGrams = quantity;
+            if (unit === 'kg') quantityInGrams = quantity * 1000;
+            else if (unit === 'ml') quantityInGrams = quantity; // 1ml ≈ 1g for liquids
+            else if (unit === 'cups') quantityInGrams = quantity * 240;
+            else if (unit === 'bowl') quantityInGrams = quantity * 200; // 1 bowl ≈ 200g/ml
+            else if (unit === 'pieces') quantityInGrams = quantity * 50; // Average piece size
+            else if (unit === 'tbsp') quantityInGrams = quantity * 15;
+            else if (unit === 'tsp') quantityInGrams = quantity * 5;
+            
+            const analysis = {
+                food: foodObj.name,
+                quantity: quantity,
+                unit: unit,
+                flags: [],
+                nutrients: [],
+                severity: 'good',
+                calculatedNutrients: null
+            };
+
+            // Find matching food in database
+            let nutrientData = null;
+            for (const [food, data] of Object.entries(FOOD_DATABASE.nutrients)) {
+                if (lowerFood.includes(food)) {
+                    nutrientData = data;
+                    break;
+                }
+            }
+
+            // Calculate nutrients based on quantity
+            if (nutrientData) {
+                const multiplier = quantityInGrams / 100;
+                analysis.calculatedNutrients = {
+                    protein: (nutrientData.protein * multiplier).toFixed(1),
+                    fat: (nutrientData.fat * multiplier).toFixed(1),
+                    carbs: (nutrientData.carbs * multiplier).toFixed(1),
+                    sodium: (nutrientData.sodium * multiplier).toFixed(1),
+                    sugar: (nutrientData.sugar * multiplier).toFixed(1),
+                    fiber: (nutrientData.fiber * multiplier).toFixed(1),
+                    calories: (nutrientData.calories * multiplier).toFixed(0)
+                };
+                
+                // Add vitamins and minerals
+                analysis.vitamins = nutrientData.vitamins || {};
+                analysis.minerals = nutrientData.minerals || {};
+                analysis.omega3 = nutrientData.omega3;
+                analysis.antioxidants = nutrientData.antioxidants;
+                analysis.warning = nutrientData.warning;
+            }
+
+            // Check risky foods
+            for (const [riskyFood, info] of Object.entries(FOOD_DATABASE.risky)) {
+                if (lowerFood.includes(riskyFood)) {
+                    analysis.flags.push(info.reason);
+                    analysis.severity = info.severity;
+                }
+            }
+
+            // Check sodium (high if >500mg per serving)
+            if (analysis.calculatedNutrients && parseFloat(analysis.calculatedNutrients.sodium) > 500) {
+                analysis.nutrients.push('High Sodium');
+                if (analysis.severity === 'good') analysis.severity = 'caution';
+            } else if (FOOD_DATABASE.sodium.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('High Sodium');
+                if (analysis.severity === 'good') analysis.severity = 'caution';
+            }
+
+            // Check sugar (high if >20g per serving)
+            if (analysis.calculatedNutrients && parseFloat(analysis.calculatedNutrients.sugar) > 20) {
+                analysis.nutrients.push('High Sugar');
+                if (analysis.severity === 'good') analysis.severity = 'caution';
+            } else if (FOOD_DATABASE.sugar.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('High Sugar');
+                if (analysis.severity === 'good') analysis.severity = 'caution';
+            }
+
+            // Check protein
+            if (analysis.calculatedNutrients && parseFloat(analysis.calculatedNutrients.protein) > 10) {
+                analysis.nutrients.push('Good Protein Source');
+            } else if (FOOD_DATABASE.protein.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('Protein');
+            }
+
+            // Check healthy fats
+            if (FOOD_DATABASE.healthy_fats.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('Healthy Fats');
+            }
+
+            // Check fiber
+            if (analysis.calculatedNutrients && parseFloat(analysis.calculatedNutrients.fiber) > 3) {
+                analysis.nutrients.push('Good Fiber Source');
+            } else if (FOOD_DATABASE.fiber.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('Fiber');
+            }
+
+            // Check processed
+            if (FOOD_DATABASE.processed.some(item => lowerFood.includes(item))) {
+                analysis.nutrients.push('Processed Food');
+                if (analysis.severity === 'good') analysis.severity = 'caution';
+            }
+
+            return analysis;
+        }
+
+        function generateMealAnalysis(foods, mealType) {
+            const foodAnalyses = foods.map(analyzeFoodItem);
+            
+            const dangerFlags = foodAnalyses.filter(f => f.severity === 'danger');
+            const cautionFlags = foodAnalyses.filter(f => f.severity === 'caution');
+            
+            let overallStatus = 'good';
+            if (dangerFlags.length > 0) overallStatus = 'danger';
+            else if (cautionFlags.length > 0) overallStatus = 'caution';
+
+            const allNutrients = foodAnalyses.flatMap(f => f.nutrients);
+            const nutrientCounts = {};
+            allNutrients.forEach(n => {
+                nutrientCounts[n] = (nutrientCounts[n] || 0) + 1;
+            });
+
+            // Calculate total nutrients
+            const totalNutrients = {
+                protein: 0,
+                fat: 0,
+                carbs: 0,
+                sodium: 0,
+                sugar: 0,
+                fiber: 0,
+                calories: 0
+            };
+
+            foodAnalyses.forEach(food => {
+                if (food.calculatedNutrients) {
+                    totalNutrients.protein += parseFloat(food.calculatedNutrients.protein);
+                    totalNutrients.fat += parseFloat(food.calculatedNutrients.fat);
+                    totalNutrients.carbs += parseFloat(food.calculatedNutrients.carbs);
+                    totalNutrients.sodium += parseFloat(food.calculatedNutrients.sodium);
+                    totalNutrients.sugar += parseFloat(food.calculatedNutrients.sugar);
+                    totalNutrients.fiber += parseFloat(food.calculatedNutrients.fiber);
+                    totalNutrients.calories += parseFloat(food.calculatedNutrients.calories);
+                }
+            });
+
+            // Round totals
+            Object.keys(totalNutrients).forEach(key => {
+                totalNutrients[key] = key === 'calories' ? 
+                    Math.round(totalNutrients[key]) : 
+                    totalNutrients[key].toFixed(1);
+            });
+
+            const hasProtein = allNutrients.includes('Protein') || allNutrients.includes('Good Protein Source');
+            const hasFiber = allNutrients.includes('Fiber') || allNutrients.includes('Good Fiber Source');
+            const highSodium = parseFloat(totalNutrients.sodium) > 1500 || nutrientCounts['High Sodium'] >= 2;
+            const highSugar = parseFloat(totalNutrients.sugar) > 30 || nutrientCounts['High Sugar'] >= 2;
+            const tooProcessed = nutrientCounts['Processed Food'] >= 2;
+
+            const alerts = [];
+            const suggestions = [];
+
+            // Generate alerts
+            dangerFlags.forEach(f => {
+                f.flags.forEach(flag => {
+                    alerts.push({ type: 'danger', message: `⛔ ${f.food}: ${flag}` });
+                });
+            });
+
+            if (highSodium) {
+                alerts.push({ 
+                    type: 'caution', 
+                    message: `⚠️ High sodium intake: ${totalNutrients.sodium}mg. Daily limit for liver patients is typically 2000mg. Excess sodium can cause fluid retention and increase blood pressure.` 
+                });
+                suggestions.push('Reduce processed foods and avoid adding extra salt');
+                suggestions.push('Rinse canned foods before eating');
+            }
+
+            if (highSugar) {
+                alerts.push({ 
+                    type: 'caution', 
+                    message: `⚠️ High sugar content: ${totalNutrients.sugar}g. Sugary drinks and sweets can lead to weight gain, fatty liver, and metabolic issues.` 
+                });
+                suggestions.push('Replace cold drinks/sodas with water, unsweetened tea, or fresh lime water');
+                suggestions.push('Choose fresh fruits over sweets and sugary beverages');
+                suggestions.push('If craving something sweet, opt for small portions of fresh fruit');
+            }
+
+            if (tooProcessed) {
+                alerts.push({ type: 'caution', message: '⚠️ Multiple processed foods detected. These may contain hidden sodium, preservatives, and unhealthy fats.' });
+                suggestions.push('Choose whole, fresh foods when possible');
+            }
+
+            // Calorie check
+            if (parseFloat(totalNutrients.calories) > 800 && mealType !== 'Snack') {
+                alerts.push({ type: 'caution', message: `⚠️ High calorie meal: ${totalNutrients.calories} calories. Consider portion control to maintain healthy weight.` });
+            }
+
+            // Generate suggestions
+            if (!hasProtein) {
+                suggestions.push('Add lean protein: grilled chicken, fish, tofu, or lentils');
+            }
+
+            if (!hasFiber) {
+                suggestions.push('Include fiber-rich foods: vegetables, fruits, or whole grains');
+            }
+
+            suggestions.push('Stay well hydrated with water throughout the day');
+            suggestions.push('Eat smaller, balanced portions to reduce liver workload');
+
+            return {
+                overallStatus,
+                foodAnalyses,
+                nutrientCounts,
+                totalNutrients,
+                alerts,
+                suggestions,
+                mealType
+            };
+        }
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('input');
+            const [age, setAge] = useState('');
+            const [gender, setGender] = useState('');
+            const [mealType, setMealType] = useState('Breakfast');
+            const [foods, setFoods] = useState([]);
+            const [currentFood, setCurrentFood] = useState('');
+            const [currentQuantity, setCurrentQuantity] = useState('');
+            const [currentUnit, setCurrentUnit] = useState('bowl');
+            const [analysis, setAnalysis] = useState(null);
+
+            const addFood = () => {
+                if (currentFood.trim() && currentQuantity) {
+                    setFoods([...foods, {
+                        name: currentFood.trim(),
+                        quantity: parseFloat(currentQuantity),
+                        unit: currentUnit
+                    }]);
+                    setCurrentFood('');
+                    setCurrentQuantity('');
+                    setCurrentUnit('bowl');
+                } else {
+                    alert('Please enter both food name and quantity');
+                }
+            };
+
+            const removeFood = (index) => {
+                setFoods(foods.filter((_, i) => i !== index));
+            };
+
+            const analyzeMeal = () => {
+                if (foods.length === 0) {
+                    alert('Please add at least one food item');
+                    return;
+                }
+
+                const result = generateMealAnalysis(foods, mealType);
+                setAnalysis(result);
+                setActiveTab('results');
+            };
+
+            const resetForm = () => {
+                setFoods([]);
+                setCurrentFood('');
+                setCurrentQuantity('');
+                setCurrentUnit('bowl');
+                setAnalysis(null);
+                setActiveTab('input');
+            };
+
+            return (
+                <div className="app-container">
+                    <div className="header">
+                        <div className="header-content">
+                            <svg className="liver-icon" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+                                {/* Anatomically Accurate Healthy Liver */}
+                                <defs>
+                                    <linearGradient id="liverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style={{stopColor: '#8B4513', stopOpacity: 0.95}} />
+                                        <stop offset="50%" style={{stopColor: '#A0522D', stopOpacity: 1}} />
+                                        <stop offset="100%" style={{stopColor: '#654321', stopOpacity: 0.9}} />
+                                    </linearGradient>
+                                    <radialGradient id="shine">
+                                        <stop offset="0%" style={{stopColor: '#fff', stopOpacity: 0.5}} />
+                                        <stop offset="100%" style={{stopColor: '#fff', stopOpacity: 0}} />
+                                    </radialGradient>
+                                    <filter id="softGlow">
+                                        <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+                                        <feMerge>
+                                            <feMergeNode in="coloredBlur"/>
+                                            <feMergeNode in="SourceGraphic"/>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                
+                                {/* Right lobe (larger) - anatomically accurate shape */}
+                                <path d="M 60,25 
+                                         C 75,22 90,28 100,40 
+                                         C 108,50 110,62 108,72
+                                         C 105,82 95,88 85,90
+                                         C 75,92 68,90 62,85
+                                         C 58,82 56,78 55,73
+                                         L 58,70
+                                         C 60,65 62,60 60,55
+                                         C 58,48 60,35 60,25 Z" 
+                                      fill="url(#liverGradient)" 
+                                      stroke="#5D3A1A" 
+                                      strokeWidth="1.5"
+                                      filter="url(#softGlow)">
+                                    {/* Breathing/functioning animation */}
+                                    <animate attributeName="d" 
+                                             values="M 60,25 C 75,22 90,28 100,40 C 108,50 110,62 108,72 C 105,82 95,88 85,90 C 75,92 68,90 62,85 C 58,82 56,78 55,73 L 58,70 C 60,65 62,60 60,55 C 58,48 60,35 60,25 Z;
+                                                     M 60,25 C 75,22 91,29 102,41 C 110,51 112,63 109,73 C 106,83 96,89 86,91 C 76,93 69,91 63,86 C 59,83 57,79 56,74 L 59,71 C 61,66 63,61 61,56 C 59,49 60,35 60,25 Z;
+                                                     M 60,25 C 75,22 90,28 100,40 C 108,50 110,62 108,72 C 105,82 95,88 85,90 C 75,92 68,90 62,85 C 58,82 56,78 55,73 L 58,70 C 60,65 62,60 60,55 C 58,48 60,35 60,25 Z" 
+                                             dur="2s" 
+                                             repeatCount="indefinite"/>
+                                </path>
+                                
+                                {/* Left lobe (smaller) - anatomically accurate */}
+                                <path d="M 55,30 
+                                         C 48,28 38,30 28,38
+                                         C 20,45 15,55 16,65
+                                         C 17,75 22,83 30,87
+                                         C 38,90 45,88 50,83
+                                         C 53,80 55,75 56,70
+                                         C 57,65 58,60 57,55
+                                         C 56,45 55,37 55,30 Z" 
+                                      fill="url(#liverGradient)" 
+                                      stroke="#5D3A1A" 
+                                      strokeWidth="1.5"
+                                      filter="url(#softGlow)">
+                                    {/* Synchronized breathing animation */}
+                                    <animate attributeName="d" 
+                                             values="M 55,30 C 48,28 38,30 28,38 C 20,45 15,55 16,65 C 17,75 22,83 30,87 C 38,90 45,88 50,83 C 53,80 55,75 56,70 C 57,65 58,60 57,55 C 56,45 55,37 55,30 Z;
+                                                     M 55,30 C 48,28 37,31 27,39 C 19,46 14,56 15,66 C 16,76 21,84 29,88 C 37,91 44,89 49,84 C 52,81 54,76 55,71 C 56,66 57,61 56,56 C 55,46 55,37 55,30 Z;
+                                                     M 55,30 C 48,28 38,30 28,38 C 20,45 15,55 16,65 C 17,75 22,83 30,87 C 38,90 45,88 50,83 C 53,80 55,75 56,70 C 57,65 58,60 57,55 C 56,45 55,37 55,30 Z" 
+                                             dur="2s" 
+                                             repeatCount="indefinite"/>
+                                </path>
+                                
+                                {/* Falciform ligament (dividing line) */}
+                                <path d="M 58,28 Q 58,45 57,62" 
+                                      stroke="#5D3A1A" 
+                                      strokeWidth="1" 
+                                      fill="none" 
+                                      opacity="0.5"/>
+                                
+                                {/* Shine effects on healthy liver */}
+                                <ellipse cx="75" cy="45" rx="12" ry="8" fill="url(#shine)" opacity="0.6"/>
+                                <ellipse cx="40" cy="50" rx="10" ry="6" fill="url(#shine)" opacity="0.5"/>
+                                
+                                {/* Blood vessels - showing healthy circulation */}
+                                <g stroke="#8B0000" strokeWidth="1.5" fill="none" opacity="0.4">
+                                    <path d="M 58,25 Q 60,35 62,45">
+                                        <animate attributeName="stroke-opacity" values="0.4;0.7;0.4" dur="2s" repeatCount="indefinite"/>
+                                    </path>
+                                    <path d="M 58,25 Q 55,35 53,45">
+                                        <animate attributeName="stroke-opacity" values="0.4;0.7;0.4" dur="2s" begin="0.3s" repeatCount="indefinite"/>
+                                    </path>
+                                    <path d="M 70,35 Q 75,45 78,55">
+                                        <animate attributeName="stroke-opacity" values="0.4;0.7;0.4" dur="2s" begin="0.6s" repeatCount="indefinite"/>
+                                    </path>
+                                    <path d="M 45,40 Q 40,50 38,60">
+                                        <animate attributeName="stroke-opacity" values="0.4;0.7;0.4" dur="2s" begin="0.9s" repeatCount="indefinite"/>
+                                    </path>
+                                </g>
+                                
+                                {/* Pulse indicator - showing liver function */}
+                                <circle cx="58" cy="55" r="2" fill="#00ff00" opacity="0.8">
+                                    <animate attributeName="r" values="2;4;2" dur="2s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0.8;1;0.8" dur="2s" repeatCount="indefinite"/>
+                                </circle>
+                                
+                                {/* Health sparkles */}
+                                <g fill="#90EE90" opacity="0.8">
+                                    <circle cx="25" cy="35" r="1.5">
+                                        <animate attributeName="opacity" values="0;0.8;0" dur="3s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle cx="95" cy="55" r="1.5">
+                                        <animate attributeName="opacity" values="0;0.8;0" dur="2.5s" begin="0.5s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle cx="85" cy="30" r="1">
+                                        <animate attributeName="opacity" values="0;0.8;0" dur="3.5s" begin="1s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle cx="35" cy="70" r="1">
+                                        <animate attributeName="opacity" values="0;0.8;0" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+                                    </circle>
+                                </g>
+                                
+                                {/* Hepatic artery (showing oxygenated blood flow) */}
+                                <path d="M 58,20 L 58,28" 
+                                      stroke="#DC143C" 
+                                      strokeWidth="2" 
+                                      opacity="0.6">
+                                    <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+                                </path>
+                            </svg>
+                            <h1>Liver-Friendly Diet Companion</h1>
+                            <p>Supporting your liver health journey</p>
+                        </div>
+                    </div>
+
+                    <div className="disclaimer">
+                        <strong>⚕️ Important:</strong> This app provides educational guidance only. It does NOT diagnose conditions or replace medical advice. Always consult your transplant team before making dietary changes or if you have health concerns.
+                    </div>
+
+                    <div className="content">
+                        <div className="tabs">
+                            <button 
+                                className={`tab ${activeTab === 'input' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('input')}
+                            >
+                                📝 Log Meal
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'results' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('results')}
+                                disabled={!analysis}
+                            >
+                                📊 Analysis
+                            </button>
+                            <button 
+                                className={`tab ${activeTab === 'education' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('education')}
+                            >
+                                📚 Learn
+                            </button>
+                        </div>
+
+                        {activeTab === 'input' && (
+                            <div>
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">👤</span>
+                                        Profile Information
+                                    </div>
+                                    <div className="input-group">
+                                        <label>Age</label>
+                                        <input 
+                                            type="number" 
+                                            placeholder="Enter your age"
+                                            value={age}
+                                            onChange={(e) => setAge(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="input-group">
+                                        <label>Gender</label>
+                                        <select value={gender} onChange={(e) => setGender(e.target.value)}>
+                                            <option value="">Select gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">🍽️</span>
+                                        Meal Details
+                                    </div>
+                                    <div className="input-group">
+                                        <label>Meal Type</label>
+                                        <select value={mealType} onChange={(e) => setMealType(e.target.value)}>
+                                            <option value="Breakfast">Breakfast</option>
+                                            <option value="Lunch">Lunch</option>
+                                            <option value="Dinner">Dinner</option>
+                                            <option value="Snack">Snack</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="input-group">
+                                        <label>Add Food Items</label>
+                                        <div className="food-input-container">
+                                            <input 
+                                                type="text" 
+                                                placeholder="Food name (e.g., Chicken)"
+                                                value={currentFood}
+                                                onChange={(e) => setCurrentFood(e.target.value)}
+                                                style={{flex: 2}}
+                                            />
+                                            <input 
+                                                type="number" 
+                                                placeholder="Qty"
+                                                value={currentQuantity}
+                                                onChange={(e) => setCurrentQuantity(e.target.value)}
+                                                style={{flex: 1, minWidth: '60px'}}
+                                            />
+                                            <select 
+                                                value={currentUnit} 
+                                                onChange={(e) => setCurrentUnit(e.target.value)}
+                                                style={{flex: 1, minWidth: '80px', padding: '12px 8px'}}
+                                            >
+                                                <option value="grams">g</option>
+                                                <option value="kg">kg</option>
+                                                <option value="ml">ml</option>
+                                                <option value="cups">cups</option>
+                                                <option value="bowl">bowl</option>
+                                                <option value="pieces">pieces</option>
+                                                <option value="tbsp">tbsp</option>
+                                                <option value="tsp">tsp</option>
+                                            </select>
+                                            <button className="btn btn-add" onClick={addFood}>
+                                                + Add
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {foods.length > 0 && (
+                                        <ul className="food-list">
+                                            {foods.map((food, index) => (
+                                                <li key={index} className="food-item">
+                                                    <span className="food-item-text">
+                                                        {food.name} - {food.quantity} {food.unit}
+                                                    </span>
+                                                    <button 
+                                                        className="btn btn-remove" 
+                                                        onClick={() => removeFood(index)}
+                                                    >
+                                                        ×
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+
+                                    <button className="btn btn-primary" onClick={analyzeMeal}>
+                                        🔍 Analyze This Meal
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'results' && (
+                            <div>
+                                {analysis ? (
+                                    <div className="results-container">
+                                        <div className="section">
+                                            <div className="section-title">
+                                                <span className="icon">📊</span>
+                                                Meal Summary
+                                            </div>
+                                            <p><strong>Meal Type:</strong> {analysis.mealType}</p>
+                                            <div style={{marginTop: '10px'}}>
+                                                <span className={`status-badge ${
+                                                    analysis.overallStatus === 'good' ? 'status-good' :
+                                                    analysis.overallStatus === 'caution' ? 'status-caution' :
+                                                    'status-warning'
+                                                }`}>
+                                                    {analysis.overallStatus === 'good' ? '✅ Generally Liver-Friendly' :
+                                                     analysis.overallStatus === 'caution' ? '⚠️ Needs Attention' :
+                                                     '⛔ Contains Problematic Items'}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {analysis.alerts.length > 0 && (
+                                            <div className="section">
+                                                <div className="section-title">
+                                                    <span className="icon">⚠️</span>
+                                                    Alerts & Warnings
+                                                </div>
+                                                {analysis.alerts.map((alert, i) => (
+                                                    <div key={i} className={`alert-box ${alert.type === 'danger' ? 'danger' : ''}`} style={{marginBottom: '10px'}}>
+                                                        <p style={{margin: 0, fontSize: '14px', lineHeight: '1.6'}}>{alert.message}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <div className="section">
+                                            <div className="section-title">
+                                                <span className="icon">🍽️</span>
+                                                Food Items Review
+                                            </div>
+                                            {analysis.foodAnalyses.map((food, idx) => (
+                                                <div key={idx} style={{
+                                                    marginBottom: '12px', 
+                                                    background: food.severity === 'danger' ? '#fee' : food.severity === 'caution' ? '#fffbf0' : '#f0fff0',
+                                                    padding: '12px', 
+                                                    borderRadius: '8px',
+                                                    borderLeft: `4px solid ${food.severity === 'danger' ? '#dc3545' : food.severity === 'caution' ? '#ffc107' : '#28a745'}`
+                                                }}>
+                                                    <h4 style={{fontSize: '14px', fontWeight: '600', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px'}}>
+                                                        {food.severity === 'danger' ? '🛑' : food.severity === 'caution' ? '⚠️' : '✅'}
+                                                        {food.food} ({food.quantity} {food.unit})
+                                                    </h4>
+                                                    {food.flags.length > 0 && (
+                                                        <div style={{fontSize: '13px', color: '#721c24', marginBottom: '8px', fontWeight: '500'}}>
+                                                            {food.flags.map((flag, i) => (
+                                                                <div key={i}>⛔ {flag}</div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    {food.warning && (
+                                                        <div style={{fontSize: '12px', color: '#856404', background: '#fff3cd', padding: '8px', borderRadius: '6px', marginBottom: '8px'}}>
+                                                            ⚠️ {food.warning}
+                                                        </div>
+                                                    )}
+                                                    {food.calculatedNutrients && (
+                                                        <div style={{fontSize: '12px', color: '#666', lineHeight: '1.6'}}>
+                                                            <div><strong>Calories:</strong> {food.calculatedNutrients.calories} kcal</div>
+                                                            <div><strong>Macros:</strong> Protein {food.calculatedNutrients.protein}g | Carbs {food.calculatedNutrients.carbs}g | Fat {food.calculatedNutrients.fat}g</div>
+                                                            <div><strong>Details:</strong> Sodium {food.calculatedNutrients.sodium}mg | Sugar {food.calculatedNutrients.sugar}g | Fiber {food.calculatedNutrients.fiber}g</div>
+                                                            {food.vitamins && Object.keys(food.vitamins).length > 0 && (
+                                                                <div style={{marginTop: '6px'}}>
+                                                                    <strong>Vitamins:</strong>{' '}
+                                                                    {Object.entries(food.vitamins).map(([vitamin, level], i) => (
+                                                                        <span key={i} style={{
+                                                                            display: 'inline-block',
+                                                                            marginRight: '6px',
+                                                                            marginTop: '4px',
+                                                                            padding: '2px 8px',
+                                                                            borderRadius: '12px',
+                                                                            fontSize: '11px',
+                                                                            background: level === 'Very High' ? '#d4edda' : level === 'High' ? '#d1ecf1' : level === 'Medium' ? '#fff3cd' : '#f8f9fa',
+                                                                            color: level === 'Very High' ? '#155724' : level === 'High' ? '#0c5460' : level === 'Medium' ? '#856404' : '#6c757d'
+                                                                        }}>
+                                                                            {vitamin}: {level}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                            {food.minerals && Object.keys(food.minerals).length > 0 && (
+                                                                <div style={{marginTop: '6px'}}>
+                                                                    <strong>Minerals:</strong>{' '}
+                                                                    {Object.entries(food.minerals).map(([mineral, level], i) => (
+                                                                        <span key={i} style={{
+                                                                            display: 'inline-block',
+                                                                            marginRight: '6px',
+                                                                            marginTop: '4px',
+                                                                            padding: '2px 8px',
+                                                                            borderRadius: '12px',
+                                                                            fontSize: '11px',
+                                                                            background: level === 'Very High' ? '#d4edda' : level === 'High' ? '#d1ecf1' : level === 'Medium' ? '#fff3cd' : '#f8f9fa',
+                                                                            color: level === 'Very High' ? '#155724' : level === 'High' ? '#0c5460' : level === 'Medium' ? '#856404' : '#6c757d'
+                                                                        }}>
+                                                                            {mineral}: {level}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                            {food.omega3 && (
+                                                                <div style={{marginTop: '6px'}}>
+                                                                    <strong>Omega-3:</strong>{' '}
+                                                                    <span style={{
+                                                                        display: 'inline-block',
+                                                                        padding: '2px 8px',
+                                                                        borderRadius: '12px',
+                                                                        fontSize: '11px',
+                                                                        background: '#d4edda',
+                                                                        color: '#155724'
+                                                                    }}>
+                                                                        {food.omega3}
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                            {food.antioxidants && (
+                                                                <div style={{marginTop: '6px'}}>
+                                                                    <strong>Antioxidants:</strong>{' '}
+                                                                    <span style={{
+                                                                        display: 'inline-block',
+                                                                        padding: '2px 8px',
+                                                                        borderRadius: '12px',
+                                                                        fontSize: '11px',
+                                                                        background: '#d1ecf1',
+                                                                        color: '#0c5460'
+                                                                    }}>
+                                                                        {food.antioxidants}
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="section">
+                                            <div className="section-title">
+                                                <span className="icon">🥗</span>
+                                                Total Nutrients in This Meal
+                                            </div>
+                                            <div className="nutrient-grid">
+                                                <div className="nutrient-card">
+                                                    <h4>Calories</h4>
+                                                    <p>{analysis.totalNutrients.calories} kcal</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Protein</h4>
+                                                    <p>{analysis.totalNutrients.protein}g</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Carbohydrates</h4>
+                                                    <p>{analysis.totalNutrients.carbs}g</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Fat</h4>
+                                                    <p>{analysis.totalNutrients.fat}g</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Sodium</h4>
+                                                    <p>{analysis.totalNutrients.sodium}mg</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Sugar</h4>
+                                                    <p>{analysis.totalNutrients.sugar}g</p>
+                                                </div>
+                                                <div className="nutrient-card">
+                                                    <h4>Fiber</h4>
+                                                    <p>{analysis.totalNutrients.fiber}g</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="section">
+                                            <div className="section-title">
+                                                <span className="icon">🏷️</span>
+                                                Food Categories Detected
+                                            </div>
+                                            <div className="nutrient-grid">
+                                                {Object.entries(analysis.nutrientCounts).map(([nutrient, count]) => (
+                                                    <div key={nutrient} className="nutrient-card">
+                                                        <h4>{nutrient}</h4>
+                                                        <p>{count} item{count > 1 ? 's' : ''}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="section">
+                                            <div className="suggestions">
+                                                <h4>💡 Suggestions for Better Liver Health</h4>
+                                                <ul>
+                                                    {analysis.suggestions.map((suggestion, i) => (
+                                                        <li key={i}>{suggestion}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        </div>
+
+                                        <div className="section">
+                                            <div className="education-section">
+                                                <strong>💬 Share with Your Doctor:</strong> Consider showing this meal log to your transplant team at your next visit. They can provide personalized guidance based on your specific health status and lab results.
+                                            </div>
+                                        </div>
+
+                                        <button className="btn btn-primary" onClick={resetForm}>
+                                            ➕ Log Another Meal
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="empty-state">
+                                        <div className="icon">📝</div>
+                                        <p>No meal logged yet. Go to "Log Meal" to get started!</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'education' && (
+                            <div>
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">🫀</span>
+                                        Understanding Liver Health
+                                    </div>
+                                    <div className="education-section">
+                                        <h4 style={{marginBottom: '10px'}}>Why Diet Matters After Transplant</h4>
+                                        <p>Your liver processes everything you eat and drink. A healthy diet helps your transplanted liver function optimally and prevents complications.</p>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">⛔</span>
+                                        Foods to Avoid
+                                    </div>
+                                    <div className="alert-box danger">
+                                        <h4>Strictly Avoid</h4>
+                                        <ul>
+                                            <li><strong>Alcohol:</strong> Toxic to liver cells</li>
+                                            <li><strong>Raw/undercooked seafood:</strong> High infection risk</li>
+                                            <li><strong>Grapefruit:</strong> Interferes with anti-rejection meds</li>
+                                            <li><strong>Star fruit:</strong> Can be toxic with liver issues</li>
+                                            <li><strong>Unpasteurized dairy:</strong> Infection risk</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">⚠️</span>
+                                        Limit These Foods
+                                    </div>
+                                    <div className="alert-box">
+                                        <ul>
+                                            <li><strong>High sodium foods:</strong> Can cause fluid retention</li>
+                                            <li><strong>Processed foods:</strong> Often high in sodium and preservatives</li>
+                                            <li><strong>Sugary foods:</strong> Can lead to fatty liver and weight gain</li>
+                                            <li><strong>Sugary drinks:</strong> Sodas, cold drinks, energy drinks - high in empty calories</li>
+                                            <li><strong>Saturated fats:</strong> Red meat, butter, fried foods</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">✅</span>
+                                        Liver-Friendly Foods
+                                    </div>
+                                    <div className="suggestions">
+                                        <ul>
+                                            <li><strong>Lean proteins:</strong> Chicken, fish, tofu, legumes</li>
+                                            <li><strong>Whole grains:</strong> Brown rice, oats, quinoa</li>
+                                            <li><strong>Fruits & vegetables:</strong> Rich in antioxidants and fiber</li>
+                                            <li><strong>Healthy fats:</strong> Olive oil, nuts, avocados</li>
+                                            <li><strong>Water:</strong> Stay well-hydrated (6-8 glasses/day)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">💊</span>
+                                        Medication Interactions
+                                    </div>
+                                    <div className="education-section">
+                                        <p><strong>Always ask your transplant team about:</strong></p>
+                                        <ul style={{marginTop: '10px', marginLeft: '20px'}}>
+                                            <li>New supplements or herbal products</li>
+                                            <li>Food-drug interactions with your medications</li>
+                                            <li>Timing of meals with medication schedules</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div className="section">
+                                    <div className="section-title">
+                                        <span className="icon">📞</span>
+                                        When to Contact Your Doctor
+                                    </div>
+                                    <div className="alert-box danger">
+                                        <h4>Contact your transplant team if you experience:</h4>
+                                        <ul>
+                                            <li>Sudden weight gain (fluid retention)</li>
+                                            <li>Yellowing of skin or eyes (jaundice)</li>
+                                            <li>Dark urine or pale stools</li>
+                                            <li>Unusual fatigue or weakness</li>
+                                            <li>Abdominal pain or swelling</li>
+                                            <li>Fever or signs of infection</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
